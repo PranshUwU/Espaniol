@@ -147,7 +147,7 @@ const distPath = join(__dirname, '../dist');
 app.use(express.static(distPath));
 
 // Catch-all route to serve frontend for client-side routing
-app.get('*', (req, res, next) => {
+app.get(/.*/, (req, res, next) => {
   // If the request is for an API endpoint that wasn't matched, return a 404 instead of serving index.html
   if (req.path.startsWith('/api')) {
     next();
