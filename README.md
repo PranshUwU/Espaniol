@@ -1,32 +1,72 @@
-# React + TypeScript + Vite
+# 🌮 Español: AI Spanish Tutor
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A full-stack Spanish learning app with an AI conversation partner, alphabet and pronunciation practice, vocabulary flashcards and a translator. Built with React, TypeScript and an Express backend that calls Google's Gemini API.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- 💬 **Chat tutor:** practice Spanish conversation with an AI tutor
+- 🔤 **Alphabet:** learn letters and sounds, with text-to-speech pronunciation
+- 🗂️ **Vocab flashcards:** preset decks plus AI-generated flashcards, with learned-word tracking
+- 🌐 **Translate:** English ↔ Spanish translation
+- 🔥 **Progress tracking** saved in the browser
+- 🌙 **Dark / light mode**
 
-## React Compiler
+## Tech stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| Layer | Tools |
+|---|---|
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS 4, lucide-react |
+| Backend | Node.js, Express 5, TypeScript (`tsx`) |
+| AI | Google Gemini via `@google/generative-ai` |
+| Browser APIs | Web Speech API (speech synthesis) |
 
-## Expanding the Oxlint configuration
+## API
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+| Endpoint | Purpose |
+|---|---|
+| `POST /api/chat` | Tutor conversation |
+| `POST /api/flashcards` | Generate flashcards |
+| `POST /api/translate` | Translation |
+| `GET /api/health` | Health check |
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+## Getting started
+
+```bash
+git clone https://github.com/PranshUwU/Espaniol.git
+cd Espaniol
+npm install
+(cd server && npm install)
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Create a `.env` file in the project root:
+
+```
+GEMINI_API_KEY=your_key_here
+PORT=3001
+```
+
+Get a key at [Google AI Studio](https://aistudio.google.com/). Then run both the client and server:
+
+```bash
+npm run dev
+```
+
+## Project structure
+
+```
+src/
+  components/   ChatTab, AlphabetTab, VocabTab, TranslateTab
+  hooks/        useProgress (learning progress)
+  lib/          alphabet data, preset flashcard decks
+server/
+  index.ts      Express API + Gemini calls
+  prompts.ts    tutor / flashcard / translation prompts
+```
+
+## Roadmap
+
+- [ ] Live demo deployment
+- [ ] Spaced-repetition scheduling for flashcards
+- [ ] Speech input for pronunciation feedback
+- [ ] Screenshots / demo GIF
+- [ ] Add a LICENSE file
