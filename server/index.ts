@@ -5,6 +5,7 @@ import { dirname, join } from 'path';
 import * as dotenv from 'dotenv';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { TUTOR_SYSTEM_PROMPT, getRolePlayPrefix } from './prompts.ts';
+import { parseResponse } from './response-contract.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -69,7 +70,7 @@ app.post('/api/chat', async (req, res) => {
       : `Conversation so far:\n${conversationHistory}\n\nNow respond as Sofía in valid JSON only.`;
 
     const raw = await callGemini(TUTOR_SYSTEM_PROMPT, userPrompt);
-    const parsed = JSON.parse(raw);
+    const parsed = parseResponse('chat', raw);
     res.json(parsed);
   } catch (err) {
     console.error('/api/chat error:', err);
@@ -81,6 +82,10 @@ app.post('/api/chat', async (req, res) => {
 app.post('/api/flashcards', async (req, res) => {
   try {
     const { topic, count = 10 } = req.body as { topic: string; count?: number };
+    if (!Number.isSafeInteger(count) || count < 1) {
+      res.status(400).json({ error: 'Flashcard count must be a positive integer' });
+      return;
+    }
 
     const systemInstruction = `You are a Spanish vocabulary generator. 
 Respond ONLY with a raw JSON array of ${count} flashcard objects. No markdown, no preamble.
@@ -95,7 +100,7 @@ Make the words practical and at beginner level unless the topic implies otherwis
     const userPrompt = `Generate ${count} Spanish flashcards for the topic: "${topic}". Return only the JSON array.`;
 
     const raw = await callGemini(systemInstruction, userPrompt);
-    const parsed = JSON.parse(raw);
+    const parsed = parseResponse('flashcards', raw, count);
     res.json(parsed);
   } catch (err) {
     console.error('/api/flashcards error:', err);
@@ -129,7 +134,7 @@ The JSON must match this exact schema:
     const userPrompt = `Translate the following ${fromLang} text to ${toLang}:\n"${text}"\nReturn only valid JSON.`;
 
     const raw = await callGemini(systemInstruction, userPrompt);
-    const parsed = JSON.parse(raw);
+    const parsed = parseResponse('translate', raw);
     res.json(parsed);
   } catch (err) {
     console.error('/api/translate error:', err);

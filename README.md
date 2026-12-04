@@ -70,3 +70,12 @@ server/
 - [ ] Speech input for pronunciation feedback
 - [ ] Screenshots / demo GIF
 - [ ] Add a LICENSE file
+## Check model response contracts
+
+With Node 24+, run `node --test server/response-contract.test.mjs` from the
+repository root. The same validator runs before the chat, flashcard and
+translation endpoints return model output. The offline suite covers valid
+replies, partial corrections, wrong card counts, malformed JSON and translation
+breakdowns. These tests measure structural compatibility with the UI.
+Translation quality requires a separate language evaluation.
+
